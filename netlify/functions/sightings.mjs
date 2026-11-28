@@ -4,7 +4,9 @@ const COLUMNS = 'id,created_at,sighted_at,species,species_group,count_est,calves
 
 const csvCell = (v) => {
   if (v === null || v === undefined) return '';
-  const s = Array.isArray(v) ? v.join('; ') : String(v);
+  let s = Array.isArray(v) ? v.join('; ') : String(v);
+  // Stop spreadsheet apps treating user text as a formula.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

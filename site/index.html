@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wellington Whale &amp; Dolphin Sightings</title>
 <meta name="description" content="Community log of orca, whale and dolphin sightings around Wellington, with free phone alerts.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wellington Whale &amp; Dolphin Sightings">
+<meta property="og:description" content="Log orca, whale and dolphin sightings around Wellington and get free phone alerts when others spot them.">
+<meta property="og:url" content="https://wgtn-sightings.netlify.app/">
+<meta property="og:image" content="https://wgtn-sightings.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1a1f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2313232b'/%3E%3Cpath d='M9 21c3-1 5-6 6-12 2 5 5 9 9 12' fill='none' stroke='%23f3c623' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -297,6 +305,8 @@ textarea { min-height: 84px; resize: vertical; }
 .dlg-titles { margin-right: auto; }
 .dlg-titles h2 { margin: 0; }
 .step-count { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.pin-line { margin: 2px 0 0; font-size: 14px; }
+.pin-line .linkish { font-size: 14px; margin-left: 4px; }
 .progress { height: 4px; background: var(--line); flex: none; }
 .progress span { display: block; height: 100%; width: 20%; background: var(--buoy); transition: width 0.2s ease; }
 .step-title { font-family: var(--display); font-size: 21px; margin: 18px 0 10px; letter-spacing: -0.01em; }
@@ -395,14 +405,13 @@ textarea { min-height: 84px; resize: vertical; }
 <dialog id="reportDlg" aria-labelledby="reportTitle">
   <form id="reportForm" novalidate>
     <div class="dlg-head">
-      <div class="dlg-titles"><h2 id="reportTitle">Log a sighting</h2><p class="step-count" id="stepCount">Step 1 of 5</p></div>
+      <div class="dlg-titles"><h2 id="reportTitle">Log a sighting</h2><p class="step-count" id="stepCount">Step 1 of 5</p><p class="pin-line"><span id="pinSummary"></span> <button type="button" class="linkish" id="movePin">Move pin</button></p></div>
       <button class="close" type="button" data-close aria-label="Close">&times;</button>
     </div>
     <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
     <div class="dlg-body" id="reportBody">
 
       <section class="step" data-step="1">
-        <div class="pin-summary"><span id="pinSummary"></span><button type="button" class="linkish" id="movePin">Move pin</button></div>
         <h3 class="step-title" id="st1" tabindex="-1">What did you see?</h3>
         <div class="species-grid" id="speciesGrid" role="radiogroup" aria-labelledby="st1"></div>
         <div class="alert-box" id="hectorsNote" hidden>Hector's dolphins are rarely seen around Wellington. DOC asks for these to be phoned in straight away: <a href="tel:0800362468">0800 DOC HOT (0800 362 468)</a>.</div>
@@ -917,7 +926,7 @@ $('#confirmPick').addEventListener('click', () => {
   const c = map.getCenter();
   if (!inBounds(c.lat, c.lng)) { toast('Move the pin into the Wellington region.'); return; }
   state.pick = { lat: c.lat, lng: c.lng, place: describePlace(c.lat, c.lng) };
-  $('#pinSummary').textContent = `Pin: ${state.pick.place}`;
+  $('#pinSummary').textContent = `Pin: ${state.pick.place}.`;
   $('#reportDlg').showModal();
   showStep(1);
 });
@@ -1005,7 +1014,9 @@ $('#compass').addEventListener('click', (e) => {
 });
 
 $('#speciesGrid').addEventListener('change', () => {
-  $('#hectorsNote').hidden = $('#reportForm').species.value !== 'hectors';
+  const v = $('#reportForm').species.value;
+  $('#hectorsNote').hidden = v !== 'hectors';
+  if (v && v !== 'hectors') setTimeout(() => { if (step === 1) showStep(2); }, 250);
 });
 $('#inTrouble').addEventListener('change', (e) => { $('#troubleNote').hidden = !e.target.checked; });
 document.querySelectorAll('input[name="when"]').forEach((r) => r.addEventListener('change', () => {

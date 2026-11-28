@@ -56,6 +56,9 @@ export default async (req, context) => {
       if (!m) return json({ error: 'The photo could not be read. Try a different photo.' }, 400);
       const bytes = Buffer.from(m[1], 'base64');
       if (bytes.length > MAX_PHOTO_BYTES) return json({ error: 'The photo is too large. Try a different photo.' }, 400);
+      if (bytes.length < 100 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+        return json({ error: 'The photo could not be read. Try a different photo.' }, 400);
+      }
       photo_path = `${new Date(now).toISOString().slice(0, 7)}/${crypto.randomUUID()}.jpg`;
       await uploadPhoto(photo_path, bytes);
     }

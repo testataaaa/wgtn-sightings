@@ -31,6 +31,12 @@ export async function uploadPhoto(path, bytes) {
   if (!res.ok) throw new Error(`Photo upload error ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
+export async function deletePhoto(path) {
+  if (!path) return;
+  const res = await fetch(`${baseUrl()}/storage/v1/object/photos/${path}`, { method: 'DELETE', headers: authHeaders() });
+  if (!res.ok && res.status !== 404) console.error('photo delete', res.status);
+}
+
 export const photoUrl = (path) =>
   path ? `${baseUrl()}/storage/v1/object/public/photos/${path}` : null;
 

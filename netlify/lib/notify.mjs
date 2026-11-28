@@ -28,7 +28,8 @@ export async function notify(s, photo) {
     tags: [sp.group === 'dolphins' ? 'dolphin' : 'whale'],
     priority: s.in_trouble ? 5 : PRIORITY[sp.group],
     ...(site ? { click: `${site}/#s-${s.id}` } : {}),
-    ...(photo ? { attach: photo, filename: 'sighting.jpg' } : {}),
+    // Photos go out unmoderated, so they are only attached when NTFY_ATTACH_PHOTOS=true.
+    ...(photo && process.env.NTFY_ATTACH_PHOTOS === 'true' ? { attach: photo, filename: 'sighting.jpg' } : {}),
   };
   const headers = { 'Content-Type': 'application/json' };
   if (process.env.NTFY_TOKEN) headers.Authorization = `Bearer ${process.env.NTFY_TOKEN}`;
