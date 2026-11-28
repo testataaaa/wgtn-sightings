@@ -811,9 +811,10 @@ async function api(path, opts = {}) {
   return data;
 }
 
-async function load() {
+async function load(fresh = false) {
   try {
-    const data = await api('/api/sightings?days=30', { cache: 'no-store' });
+    // After logging, skip the short server cache so the new sighting shows straight away.
+    const data = await api(`/api/sightings?days=30${fresh ? `&t=${Date.now()}` : ''}`, { cache: 'no-store' });
     state.sightings = data.sightings || [];
     state.config = data.config || {};
     state.loadedOnce = true;
@@ -1118,7 +1119,7 @@ $('#reportForm').addEventListener('submit', async (e) => {
     endPick();
     resetForm();
     toast('Sighting logged. Alerts sent.');
-    await load();
+    await load(true);
     if (r.id) select(r.id, { fly: true });
   } catch (ex) {
     err.textContent = ex.message;
