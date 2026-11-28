@@ -187,6 +187,7 @@ a { color: var(--whales); }
 .leaflet-popup-content { font-family: var(--body); margin: 10px 12px; }
 .leaflet-popup-content strong { font-size: 15px; }
 .leaflet-container { font-family: var(--body); }
+.dark-tiles .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6); }
 
 /* Pin-drop mode */
 #picker { position: absolute; inset: 0; pointer-events: none; z-index: 1002; }
@@ -635,12 +636,14 @@ map.fitBounds(HOME_VIEW, { paddingBottomRight: [0, panelPad()] });
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 let tiles;
 function setTiles() {
-  if (tiles) tiles.remove();
-  const style = darkQuery.matches ? 'dark_all' : 'rastertiles/voyager';
-  tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`, {
-    subdomains: 'abcd', maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(map);
+  if (!tiles) {
+    tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+  }
+  // OpenStreetMap has no dark style, so darken the tiles with a filter in dark mode.
+  map.getContainer().classList.toggle('dark-tiles', darkQuery.matches);
 }
 setTiles();
 darkQuery.addEventListener?.('change', setTiles);
